@@ -2,12 +2,10 @@ package hikone.artwork.block;
 
 import hikone.artwork.api.reference.AWEnumTier;
 import hikone.artwork.api.reference.AWEnumType;
+import hikone.artwork.blockentity.AWBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -64,6 +62,22 @@ public abstract class AWBlock extends Block implements EntityBlock, SimpleWaterl
 
     // OVERRIDE ########################################################################################################
 
+
+    @Override
+    protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston)
+    {
+        if (!state.is(newState.getBlock()))
+        {
+            if (level.getBlockEntity(pos) instanceof AWBlockEntity blockEntity)
+            {
+                Containers.dropContents(level, pos, blockEntity);
+
+                level.updateNeighbourForOutputSignal(pos, this);
+            }
+        }
+
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder)
